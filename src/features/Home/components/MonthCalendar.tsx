@@ -5,14 +5,17 @@ import "@fullcalendar/react/skeleton.css";
 import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/react/daygrid";
 import interactionPlugin from "@fullcalendar/react/interaction";
-import { ChevronLeft, ChevronRight, Info, List, Plus } from "lucide-react";
+import { ChevronLeft, ChevronRight, FileText, Info, List, Plus } from "lucide-react";
+import Link from "next/link";
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { reportPath } from "@/constants/routes";
 import { useFerryTripsMonths } from "@/hooks/query/useFerryTripsMonth";
 import { cn } from "@/lib/cn";
 import { monthDiff, monthParts, shiftMonth, toISODate, toMonth, weekAlignedRange } from "@/lib/dates";
-import type { DayRow, Leg, MonthSummary } from "@/types/ferry-trip";
+import { summarizeDays } from "@/lib/ferry-summary";
+import type { Leg } from "@/types/ferry-trip";
 
 import DayEditorDialog from "./DayEditorDialog";
 import RecordedDaysPanel from "./RecordedDaysPanel";
@@ -55,18 +58,6 @@ type ScrollTarget = { date: string; behavior: ScrollBehavior; align: "top" | "pr
 const subscribeNothing = () => () => {};
 
 /**
- * Month totals from its recorded days, by the same rule as
- * `GET /api/ferry-trips/summary`: a day counting 1 is full, above 0 is half.
- */
-function summarize(days: DayRow[]): MonthSummary {
-  return {
-    total_days: days.reduce((sum, d) => sum + d.day_count, 0),
-    full_days: days.filter((d) => d.day_count >= 1).length,
-    half_days: days.filter((d) => d.day_count > 0 && d.day_count < 1).length,
-  };
-}
-
-/**
  * Renders the user's ferry days as one continuously scrolling grid of weeks,
  * modelled on Apple Calendar's month view: the "2027 June" heading follows
  * the month in view, Total / Full / Half day counts for that month sit beside
@@ -91,9 +82,12 @@ function summarize(days: DayRow[]): MonthSummary {
  * {@link WINDOW_MONTHS}; growing upwards restores the scroll offset so
  * nothing jumps. Trips are fetched for the focused month and both
  * neighbours, one cached query per month. The header counts come from the
- * focused month's rows via `summarize`, the same rule as the summary API.
+ * focused month's rows via `summarizeDays`, the rule the summary API and the
+ * report share.
  * Clicking a day (FullCalendar `dateClick`) or the "+" button opens
  * {@link DayEditorDialog} for that date or today; `editing` holds the date.
+ * The report link opens the `/report` page for `focused`; it does not
+ * prefetch, because scrolling changes its target constantly.
  * The list button toggles {@link RecordedDaysPanel}, docked on the right of
  * the grid from `md` up (the grid narrows, rows re-fit, the focused month
  * stays put) and a bottom sheet below it, where picking a day also closes
@@ -104,7 +98,7 @@ function summarize(days: DayRow[]): MonthSummary {
  *
  * Variants:
  * - narrow screens (below `md`) — the header stacks: title with `actions`
- *   on the first row, the three counts spread across the second, add/list
+ *   on the first row, the three counts spread across the second, add/list/report
  *   and the month arrows on the third. Day cells drop the "0.5 Day" text and
  *   keep smaller dots; weekday names shorten to one letter (FullCalendar's
  *   own narrow mode).
@@ -124,7 +118,7 @@ function summarize(days: DayRow[]): MonthSummary {
  * `aria-live="polite"`, and a load failure is `role="alert"`. Each count's
  * info icon is a focusable button whose `aria-label` carries the rule; the
  * compacto `Tooltip` shows it on hover or focus. Prev/next are
- * icon buttons with `aria-label`s. The count info tooltips also toggle on
+ * icon buttons with `aria-label`s; the report link's label names its month. The count info tooltips also toggle on
  * tap/click (`openHint`), since hover never happens on touch screens. Grid semantics come from FullCalendar.
  * Unverified: FullCalendar wraps the day-top content in `aria-hidden`, so
  * the day count and leg dots reach sighted users only (dots carry a `title`
@@ -136,7 +130,7 @@ function summarize(days: DayRow[]): MonthSummary {
  * their info buttons `month-calendar-total-days-info-button` /
  * `month-calendar-full-days-info-button` /
  * `month-calendar-half-days-info-button`,
- * add `month-calendar-add-button`, list toggle `month-calendar-list-button`, prev `month-calendar-prev-button`, today `month-calendar-today-button`,
+ * add `month-calendar-add-button`, list toggle `month-calendar-list-button`, report `month-calendar-report-link`, prev `month-calendar-prev-button`, today `month-calendar-today-button`,
  * next `month-calendar-next-button`, per recorded day
  * `month-calendar-day-count-message-<YYYY-MM-DD>`,
  * `month-calendar-morning-item-<YYYY-MM-DD>` and
@@ -177,7 +171,7 @@ function summarize(days: DayRow[]): MonthSummary {
  *
  * Dependencies: `@fullcalendar/react` (daygrid + interaction plugins, skeleton CSS),
  * `temporal-polyfill` (its peer), `lucide-react`, compacto `Tooltip`,
- * `useFerryTripsMonths`, {@link DayEditorDialog}, {@link RecordedDaysPanel}.
+ * `useFerryTripsMonths`, `summarizeDays`, `next/link`, {@link DayEditorDialog}, {@link RecordedDaysPanel}.
  *
  * @example
  * ```tsx
@@ -218,7 +212,7 @@ export default function MonthCalendar({ actions }: MonthCalendarProps) {
   const daysByDate = useMemo(() => new Map(days.map((d) => [d.date, d])), [days]);
 
   const focusedData = byMonth.get(focused);
-  const summary = focusedData ? summarize(focusedData.days) : null;
+  const summary = focusedData ? summarizeDays(focusedData.days) : null;
   const stats = [
     { key: "total", label: "Total Days", hint: HALF_DAY_HINT, value: summary?.total_days },
     { key: "full", label: "Full Days", hint: "Both legs taken.", value: summary?.full_days },
@@ -483,6 +477,15 @@ export default function MonthCalendar({ actions }: MonthCalendarProps) {
               >
                 <List aria-hidden="true" />
               </button>
+              <Link
+                href={reportPath(focused)}
+                prefetch={false}
+                className="month-calendar__nav-button"
+                aria-label={`Report for ${name} ${year}`}
+                data-testid="month-calendar-report-link"
+              >
+                <FileText aria-hidden="true" />
+              </Link>
             </div>
             <div className="month-calendar__arrows">
               <button

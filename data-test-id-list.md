@@ -18,6 +18,7 @@ One line per id, grouped by component. Append new ids here whenever a component 
 - `month-calendar-half-days-info-button` — MonthCalendar / Half Days info tooltip trigger
 - `month-calendar-add-button` — MonthCalendar / record-a-day (+) button
 - `month-calendar-list-button` — MonthCalendar / recorded-days panel toggle
+- `month-calendar-report-link` — MonthCalendar / link to the focused month's report
 - `month-calendar-prev-button` — MonthCalendar / previous month button
 - `month-calendar-today-button` — MonthCalendar / today button
 - `month-calendar-next-button` — MonthCalendar / next month button
@@ -31,6 +32,44 @@ One line per id, grouped by component. Append new ids here whenever a component 
 - `recorded-days-panel-close-button` — RecordedDaysPanel / close button
 - `recorded-days-panel-status-message` — RecordedDaysPanel / loading, empty or error line
 - `recorded-days-panel-item-<YYYY-MM-DD>` — RecordedDaysPanel / day row (per recorded day)
+
+## MonthReport (`src/features/Report/components/MonthReport.tsx`)
+
+- `month-report-root` — MonthReport / root container
+- `month-report-back-link` — MonthReport / back to calendar
+- `month-report-prev-link` — MonthReport / previous month
+- `month-report-next-link` — MonthReport / next month
+- `month-report-rate-button` — MonthReport / open the day-rate dialog
+- `month-report-pdf-button` — MonthReport / Save PDF
+- `month-report-png-button` — MonthReport / Save PNG
+- `month-report-loading-message` — MonthReport / loading line
+- `month-report-error-message` — MonthReport / load failure message
+- `month-report-retry-button` — MonthReport / retry after a load failure
+- `month-report-no-rate-message` — MonthReport / prompt when no rate applies
+- `month-report-set-rate-button` — MonthReport / prompt's "Set day rate" button
+- `month-report-carried-rate-message` — MonthReport / note naming the month the rate came from
+- `month-report-export-error-message` — MonthReport / PNG failure message
+
+## ReportSheet (`src/features/Report/components/ReportSheet.tsx`)
+
+- `report-sheet-root` — ReportSheet / exported document
+- `report-sheet-title` — ReportSheet / month + year heading
+- `report-sheet-user-message` — ReportSheet / user name
+- `report-sheet-row-<YYYY-MM-DD>` — ReportSheet / day row (per recorded day)
+- `report-sheet-empty-message` — ReportSheet / no-records line
+- `report-sheet-total-days-message` — ReportSheet / total days
+- `report-sheet-full-days-message` — ReportSheet / full days
+- `report-sheet-half-days-message` — ReportSheet / half days
+- `report-sheet-day-rate-message` — ReportSheet / day rate
+- `report-sheet-total-cost-message` — ReportSheet / total cost
+
+## RateDialog (`src/features/Report/components/RateDialog.tsx`)
+
+- `rate-dialog-header` — RateDialog / title bar (X derives `-close-button`)
+- `rate-dialog-rate-input` — RateDialog / day-rate field (clear derives `-clear-button`)
+- `rate-dialog-error-message` — RateDialog / validation or save error
+- `rate-dialog-cancel-button` — RateDialog / cancel button
+- `rate-dialog-save-button` — RateDialog / save button
 
 ## ThemeDialog (`src/components/customs/ThemeDialog.tsx`)
 

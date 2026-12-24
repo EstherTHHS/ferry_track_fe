@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { summarizeDays } from "@/lib/ferry-summary";
 import type { FerryLegInput } from "@/schemas/ferry-trip";
 import type { DayRow, FerryTrip, MonthSummary } from "@/types/ferry-trip";
 
@@ -89,18 +90,12 @@ export async function recordedDays(supabase: SupabaseClient, limit: number): Pro
   return groupByDate((data as FerryTripRow[]).map(toTrip)).slice(0, limit);
 }
 
-/** Month totals: a taken leg is half a day, so two of them make a full one. */
+/** Month totals, by the shared rule in `summarizeDays`. */
 export async function summaryForMonth(
   supabase: SupabaseClient,
   range: MonthRange,
 ): Promise<MonthSummary> {
-  const days = await daysForMonth(supabase, range);
-
-  return {
-    total_days: days.reduce((sum, d) => sum + d.day_count, 0),
-    full_days: days.filter((d) => d.day_count >= 1).length,
-    half_days: days.filter((d) => d.day_count > 0 && d.day_count < 1).length,
-  };
+  return summarizeDays(await daysForMonth(supabase, range));
 }
 
 /**

@@ -386,6 +386,157 @@ body {
     @apply border-app-error bg-app-error;
   }
 
+  .month-report {
+    @apply mx-auto flex w-full max-w-[794px] flex-col gap-3 p-3 md:gap-4 md:p-5 print:block print:max-w-none print:p-0;
+  }
+
+  .month-report__toolbar {
+    @apply flex flex-col gap-2 md:flex-row md:items-center md:justify-between print:hidden;
+  }
+
+  .month-report__nav {
+    @apply flex items-center justify-between gap-3;
+  }
+
+  .month-report__arrows {
+    @apply flex items-center gap-1.5;
+  }
+
+  .month-report__tools {
+    @apply flex items-center gap-1.5;
+  }
+
+  .month-report__tool {
+    @apply flex-1 md:flex-none;
+  }
+
+  .month-report__notice {
+    @apply flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-lg border border-app-border bg-app-panel px-4 py-3 font-description text-[13px] text-app-text print:hidden;
+  }
+
+  .month-report__notice--error {
+    @apply border-app-error/30 bg-app-error/10 text-app-error;
+  }
+
+  /* The sheet lays itself out by its container's width, so the off-screen copy
+     in .export-host gets the wide layout even on a phone. */
+  .month-report__sheet {
+    @apply @container;
+  }
+
+  .export-host {
+    @apply @container fixed top-0 -left-[10000px] w-[794px];
+  }
+
+  /* Paper: pins its own light palette so no app theme reaches the exports. */
+  .report-sheet {
+    --app-bg: #ffffff;
+    --app-panel: #ffffff;
+    --app-border: #d4d4d8;
+    --app-border-mid: #71717a;
+    --app-text: #27272a;
+    --app-bright: #09090b;
+    --app-dim: #52525b;
+
+    @apply rounded-xl border border-app-border bg-app-panel px-3 py-5 font-description text-[12px] text-app-text [color-scheme:light] @xl:px-10 @xl:py-10 @xl:text-[13px] print:rounded-none print:border-0 print:p-0;
+  }
+
+  .report-sheet__header {
+    @apply mb-5 flex flex-col gap-1;
+  }
+
+  .report-sheet__eyebrow {
+    @apply font-title text-[11px] font-semibold tracking-[0.08em] text-app-dim uppercase;
+  }
+
+  .report-sheet__title {
+    @apply font-display text-2xl leading-tight font-bold tracking-[-0.02em] text-app-bright @xl:text-3xl;
+  }
+
+  .report-sheet__user {
+    @apply text-[14px] wrap-anywhere text-app-text;
+  }
+
+  .report-sheet__table {
+    @apply w-full border-collapse;
+  }
+
+  .report-sheet__head {
+    @apply table-header-group break-inside-avoid;
+  }
+
+  .report-sheet__heading {
+    @apply border-b border-app-border-mid px-1 py-2 text-left font-title text-[11px] font-semibold text-app-dim @xl:px-2;
+  }
+
+  .report-sheet__heading--number {
+    @apply text-right;
+  }
+
+  .report-sheet__row {
+    @apply break-inside-avoid border-b border-app-border;
+  }
+
+  .report-sheet__date {
+    @apply px-1 py-2 text-left align-top font-medium text-app-bright @xl:px-2 @xl:whitespace-nowrap;
+  }
+
+  .report-sheet__cell {
+    @apply px-1 py-2 text-left align-top @xl:px-2;
+  }
+
+  .report-sheet__cell--number {
+    @apply text-right whitespace-nowrap text-app-bright tabular-nums;
+  }
+
+  .report-sheet__cell--empty {
+    @apply py-6 text-center text-app-dim;
+  }
+
+  .report-sheet__time {
+    @apply block text-app-dim tabular-nums @xl:ms-1 @xl:inline;
+  }
+
+  .report-sheet__totals {
+    @apply ms-auto mt-6 flex w-full break-inside-avoid flex-col gap-1.5 px-1 @xl:max-w-72 @xl:px-2;
+  }
+
+  .report-sheet__total {
+    @apply flex items-baseline justify-between gap-4;
+  }
+
+  .report-sheet__total--main {
+    @apply mt-1.5 border-t border-app-border-mid pt-2.5;
+  }
+
+  .report-sheet__total-label {
+    @apply text-app-dim;
+  }
+
+  .report-sheet__total-value {
+    @apply font-title font-medium text-app-bright tabular-nums;
+  }
+
+  .report-sheet__total--main .report-sheet__total-label {
+    @apply font-title text-[14px] font-semibold text-app-bright;
+  }
+
+  .report-sheet__total--main .report-sheet__total-value {
+    @apply font-display text-xl font-bold;
+  }
+
+  .rate-editor {
+    @apply flex flex-col gap-1.5 py-1;
+  }
+
+  .rate-editor__label {
+    @apply font-title text-[11px] leading-none font-semibold text-app-dim;
+  }
+
+  .rate-editor__error {
+    @apply font-description text-[12px] leading-snug text-app-error;
+  }
+
   .theme-dialog__swatch {
     @apply flex h-11 w-full overflow-hidden rounded-md border border-app-border;
   }
@@ -411,7 +562,22 @@ body {
    iOS Safari zooms the page into any focused field under 16px. */
 @media (max-width: 767px) {
   .login__input,
-  .day-editor__input {
+  .day-editor__input,
+  .rate-editor__input {
     font-size: 16px;
+  }
+}
+
+/* White paper under any theme, and no flex body: a flex item does not split
+   across printed pages in every browser. */
+@page {
+  size: A4 portrait;
+  margin: 14mm;
+}
+
+@media print {
+  body {
+    display: block;
+    background: #ffffff;
   }
 }

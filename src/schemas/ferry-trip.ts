@@ -4,13 +4,12 @@ export const LEGS = ["morning", "evening"] as const;
 
 export const TRIP_STATUSES = ["taken", "missed", "cancelled"] as const;
 
+export const monthSchema = z
+  .string()
+  .regex(/^\d{4}-(0[1-9]|1[0-2])$/, "The month must match the format YYYY-MM.");
+
 /** `?month=YYYY-MM`. Omitted means the current month. */
-export const monthQuerySchema = z.object({
-  month: z
-    .string()
-    .regex(/^\d{4}-(0[1-9]|1[0-2])$/, "The month must match the format YYYY-MM.")
-    .optional(),
-});
+export const monthQuerySchema = z.object({ month: monthSchema.optional() });
 
 export const ferryLegInputSchema = z.object({
   /**
